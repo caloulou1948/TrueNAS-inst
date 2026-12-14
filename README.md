@@ -1,6 +1,6 @@
 # TrueNAS-inst
 
-[![ShellCheck Lint](https://github.com/caloulou1948/TrueNAS-inst/actions/workflows/lint.yml/badge.svg)](https://github.com/caloulou1948/TrueNAS-inst/actions/workflows/lint.yml)
+[![ShellCheck & Dry-Run CI](https://github.com/caloulou1948/TrueNAS-inst/actions/workflows/lint.yml/badge.svg)](https://github.com/caloulou1948/TrueNAS-inst/actions/workflows/lint.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Interactive and automated OS-detection, verification, USB flashing, and deployment script for TrueNAS and home NAS environments.

@@ -216,7 +216,7 @@ setup_docker_nas() {
     elif [[ "$DOCKER_OPT" == "2" ]]; then
         mkdir -p "$HOME/nas-docker/shared" "$HOME/nas-docker/config"
         printf 'services:\n  filebrowser:\n    image: filebrowser/filebrowser:latest\n    restart: unless-stopped\n    ports: ["8085:80"]\n    volumes: ["./shared:/srv", "./config/filebrowser.db:/database/filebrowser.db"]\n  samba:\n    image: dperson/samba:latest\n    restart: unless-stopped\n    ports: ["139:139", "445:445"]\n    volumes: ["./shared:/mount"]\n    command: '\''-u "nasuser;naspass" -s "Shared;/mount;yes;no;no;nasuser"'\''\n' > "$HOME/nas-docker/docker-compose.yml"
-        sudo docker compose -f "$HOME/nas-docker/docker-compose.yml" up -d
+        run_cmd sudo docker compose -f "$HOME/nas-docker/docker-compose.yml" up -d
         success "Docker NAS running on port 8085 (FileBrowser) and 445 (Samba)!"
     fi
 }
