@@ -11,7 +11,7 @@ Interactive and automated OS-detection, verification, USB flashing, and deployme
 
 ## Manual Installation
 
-    git clone https://github.com
+    git clone https://github.com/caloulou1948/TrueNAS-inst.git
     cd TrueNAS-inst
     ./install
 
