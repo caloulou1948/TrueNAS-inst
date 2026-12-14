@@ -33,6 +33,9 @@ run_cmd() {
 MODE="interactive"
 TARGET_OS=""
 DRY_RUN=false
+VM_RAM=8192
+VM_CPUS=2
+VM_DISK_SIZE="32G"
 
 show_help() {
     echo "Usage: ./install [OPTIONS]"
@@ -51,6 +54,9 @@ while [[ $# -gt 0 ]]; do
         --download-only) MODE="download-only"; shift ;;
         --vm)            MODE="vm"; shift ;;
         --flash)         MODE="flash"; shift ;;
+        --ram)           VM_RAM="${2:-8192}"; shift 2 ;;
+        --cpus)          VM_CPUS="${2:-2}"; shift 2 ;;
+        --disk-size)     VM_DISK_SIZE="${2:-32G}"; shift 2 ;;
         --dry-run)       DRY_RUN=true; shift ;;
         -h|--help)       show_help; exit 0 ;;
         *)               error "Unknown option: $1"; show_help; exit 1 ;;
@@ -181,11 +187,12 @@ setup_and_launch_vm() {
     [[ -f "${TRUENAS_ISO_NAME:-}" ]] || download_and_verify_iso
 
     local vm_dir="/var/lib/libvirt/images"
-    sudo cp -n "$TRUENAS_ISO_NAME" "${vm_dir}/${TRUENAS_ISO_NAME}"
-    [[ -f "${vm_dir}/truenas-boot.qcow2" ]] || sudo qemu-img create -f qcow2 "${vm_dir}/truenas-boot.qcow2" 16G
-    [[ -f "${vm_dir}/truenas-pool1.qcow2" ]] || sudo qemu-img create -f qcow2 "${vm_dir}/truenas-pool1.qcow2" 32G
+    info "Configuring TrueNAS VM (${VM_RAM}MB RAM, ${VM_CPUS} vCPUs, 16G OS + ${VM_DISK_SIZE} Pool disk)..."
+    run_cmd sudo cp -n "$TRUENAS_ISO_NAME" "${vm_dir}/${TRUENAS_ISO_NAME}"
+    [[ -f "${vm_dir}/truenas-boot.qcow2" ]] || run_cmd sudo qemu-img create -f qcow2 "${vm_dir}/truenas-boot.qcow2" 16G
+    [[ -f "${vm_dir}/truenas-pool1.qcow2" ]] || run_cmd sudo qemu-img create -f qcow2 "${vm_dir}/truenas-pool1.qcow2" "$VM_DISK_SIZE"
 
-    run_cmd sudo virt-install --name truenas-ce --ram 8192 --vcpus 2 --os-variant debian12 \
+    run_cmd sudo virt-install --name truenas-ce --ram "$VM_RAM" --vcpus "$VM_CPUS" --os-variant debian12 \
         --cdrom "${vm_dir}/${TRUENAS_ISO_NAME}" \
         --disk path="${vm_dir}/truenas-boot.qcow2",format=qcow2,bus=virtio \
         --disk path="${vm_dir}/truenas-pool1.qcow2",format=qcow2,bus=virtio \

@@ -21,5 +21,8 @@ Interactive and automated OS-detection, verification, USB flashing, and deployme
 * `--download-only` — Download and SHA256-verify the latest TrueNAS ISO
 * `--flash` — Download ISO and launch interactive USB `dd` flasher
 * `--vm` — Install KVM/QEMU and spin up a TrueNAS VM
+* `--ram <MB>` — Override VM memory in MB (default: `8192`)
+* `--cpus <count>` — Override VM vCPU count (default: `2`)
+* `--disk-size <size>` — Override VM storage pool disk size (default: `32G`)
 * `--dry-run` — Simulate actions safely without downloading ISOs or modifying disks
 * `--help` — Show CLI usage options
