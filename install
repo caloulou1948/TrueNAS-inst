@@ -3,8 +3,8 @@
 set -euo pipefail
 
 LOG_FILE="/tmp/truenas-inst.log"
-FALLBACK_ISO_URL="https://download.sys.truenas.net/TrueNAS-SCALE-Fangtooth/25.04.0/TrueNAS-SCALE-25.04.0.iso"
-FALLBACK_ISO_NAME="TrueNAS-SCALE-25.04.0.iso"
+FALLBACK_ISO_URL="https://download.sys.truenas.net/TrueNAS-SCALE-Goldeye/25.10.2/TrueNAS-SCALE-25.10.2.iso"
+FALLBACK_ISO_NAME="TrueNAS-SCALE-25.10.2.iso"
 MIN_FREE_MB=3072
 
 RED='\033[0;31m'
@@ -68,23 +68,36 @@ preflight_checks() {
 }
 
 resolve_latest_truenas() {
-    info "Checking TrueNAS download index for latest release..."
-    local latest_ver scraped_url
-    latest_ver=$(curl -fsSL --max-time 8 "https://download.sys.truenas.net/TrueNAS-SCALE-Fangtooth/" 2>/dev/null | grep -oE '25\.04\.[0-9]+' | sort -V | tail -n 1 || true)
+    info "Checking TrueNAS download index for latest stable release (Halfmoon 26.04 / Goldeye 25.10 / Fangtooth 25.04)..."
+    local base_url="https://download.sys.truenas.net/"
+    local train_entry train dir regex latest_ver scraped_url
 
-    if [[ -n "$latest_ver" ]]; then
-        scraped_url="https://download.sys.truenas.net/TrueNAS-SCALE-Fangtooth/${latest_ver}/TrueNAS-SCALE-${latest_ver}.iso"
-        if curl -fsSLI --max-time 6 "$scraped_url" >/dev/null 2>&1; then
-            TRUENAS_ISO_URL="$scraped_url"
-            TRUENAS_ISO_NAME="TrueNAS-SCALE-${latest_ver}.iso"
-            success "Resolved release: $TRUENAS_ISO_NAME"
-            return
+    local trains=(
+        "TrueNAS-SCALE-Halfmoon|26\\.04\\.[0-9]+(\\.[0-9]+)?"
+        "TrueNAS-SCALE-Goldeye|25\\.10\\.[0-9]+(\\.[0-9]+)?"
+        "TrueNAS-SCALE-Fangtooth|25\\.04\\.[0-9]+(\\.[0-9]+)?"
+    )
+
+    for train_entry in "${trains[@]}"; do
+        dir="${train_entry%%|*}"
+        regex="${train_entry##*|}"
+
+        latest_ver=$(curl -fsSL --max-time 8 "${base_url}${dir}/" 2>/dev/null | grep -oE "$regex" | sort -V | tail -n 1 || true)
+
+        if [[ -n "$latest_ver" ]]; then
+            scraped_url="${base_url}${dir}/${latest_ver}/TrueNAS-SCALE-${latest_ver}.iso"
+            if curl -fsSLI --max-time 6 "$scraped_url" >/dev/null 2>&1; then
+                TRUENAS_ISO_URL="$scraped_url"
+                TRUENAS_ISO_NAME="TrueNAS-SCALE-${latest_ver}.iso"
+                success "Latest release resolved ($dir): $TRUENAS_ISO_NAME"
+                return
+            fi
         fi
-    fi
+    done
 
     TRUENAS_ISO_URL="$FALLBACK_ISO_URL"
     TRUENAS_ISO_NAME="$FALLBACK_ISO_NAME"
-    warn "Using fallback release: $TRUENAS_ISO_NAME"
+    warn "Using verified fallback release: $TRUENAS_ISO_NAME"
 }
 
 download_and_verify_iso() {
