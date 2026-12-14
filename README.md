@@ -1,13 +1,13 @@
 # TrueNAS-inst
 
-[![ShellCheck Lint](https://github.com)](https://github.com)
-[![License: MIT](https://shields.io)](LICENSE)
+[![ShellCheck Lint](https://github.com/caloulou1948/TrueNAS-inst/actions/workflows/lint.yml/badge.svg)](https://github.com/caloulou1948/TrueNAS-inst/actions/workflows/lint.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Interactive and automated OS-detection, verification, USB flashing, and deployment script for TrueNAS and home NAS environments.
 
 ## Quick Start (One-Line Installer)
 
-    bash <(curl -fsSL https://githubusercontent.com)
+    bash <(curl -fsSL https://raw.githubusercontent.com/caloulou1948/TrueNAS-inst/main/install)
 
 ## Manual Installation
 

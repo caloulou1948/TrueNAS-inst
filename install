@@ -3,7 +3,7 @@
 set -euo pipefail
 
 LOG_FILE="/tmp/truenas-inst.log"
-FALLBACK_ISO_URL="https://truenas.com"
+FALLBACK_ISO_URL="https://download.sys.truenas.net/TrueNAS-SCALE-Fangtooth/25.04.0/TrueNAS-SCALE-25.04.0.iso"
 FALLBACK_ISO_NAME="TrueNAS-SCALE-25.04.0.iso"
 MIN_FREE_MB=3072
 
@@ -70,10 +70,10 @@ preflight_checks() {
 resolve_latest_truenas() {
     info "Checking TrueNAS download index for latest release..."
     local latest_ver scraped_url
-    latest_ver=$(curl -fsSL --max-time 8 "https://truenas.com" 2>/dev/null | grep -oE '25\.04\.[0-9]+' | sort -V | tail -n 1 || true)
+    latest_ver=$(curl -fsSL --max-time 8 "https://download.sys.truenas.net/TrueNAS-SCALE-Fangtooth/" 2>/dev/null | grep -oE '25\.04\.[0-9]+' | sort -V | tail -n 1 || true)
 
     if [[ -n "$latest_ver" ]]; then
-        scraped_url="https://truenas.com{latest_ver}/TrueNAS-SCALE-${latest_ver}.iso"
+        scraped_url="https://download.sys.truenas.net/TrueNAS-SCALE-Fangtooth/${latest_ver}/TrueNAS-SCALE-${latest_ver}.iso"
         if curl -fsSLI --max-time 6 "$scraped_url" >/dev/null 2>&1; then
             TRUENAS_ISO_URL="$scraped_url"
             TRUENAS_ISO_NAME="TrueNAS-SCALE-${latest_ver}.iso"
@@ -170,12 +170,12 @@ setup_docker_nas() {
     read -rp "Select option [1-2]: " DOCKER_OPT
 
     if ! command -v docker >/dev/null 2>&1; then
-        curl -fsSL https://docker.com | sudo sh
+        curl -fsSL https://get.docker.com/ | sudo sh
         sudo usermod -aG docker "$USER" || true
     fi
 
     if [[ "$DOCKER_OPT" == "1" ]]; then
-        curl -fsSL https://casaos.io | sudo bash
+        curl -fsSL https://get.casaos.io/ | sudo bash
         success "CasaOS installed!"
     elif [[ "$DOCKER_OPT" == "2" ]]; then
         mkdir -p "$HOME/nas-docker/shared" "$HOME/nas-docker/config"
@@ -254,7 +254,7 @@ case "$OS_CHOICE" in
         echo "  c) Exit"
         if [[ "$MODE" == "auto" ]]; then PI_OPT="b"; else read -rp "Select [a/b/c]: " PI_OPT; fi
         case "${PI_OPT,,}" in
-            a) wget -O - https://githubusercontent.com | sudo bash ;;
+            a) wget -O - https://raw.githubusercontent.com/OpenMediaVault-Plugin-Developers/installScript/master/install | sudo bash ;;
             b) setup_docker_nas ;;
             c) exit 0 ;;
             *) error "Invalid option."; exit 1 ;;
