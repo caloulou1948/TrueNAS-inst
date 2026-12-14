@@ -1,15 +1,32 @@
-name: ShellCheck Lint
+name: ShellCheck & Dry-Run CI
+
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+
 jobs:
   shellcheck:
+    name: Lint Bash Scripts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ludeeus/action-shellcheck@master
         with:
-          scandir: "."
+          scandir: '.'
           severity: warning
+
+  dry-run-tests:
+    name: Test CLI & Dry-Run Modes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make script executable
+        run: chmod +x install
+      - name: Test --help flag
+        run: ./install --help
+      - name: Test --dry-run --download-only
+        run: ./install --dry-run --download-only
+      - name: Test --dry-run --vm with custom flags
+        run: ./install --dry-run --vm --ram 16384 --cpus 4 --disk-size 100G
