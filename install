@@ -182,7 +182,7 @@ setup_and_launch_vm() {
     run_cmd sudo apt-get update -qq
     run_cmd sudo apt-get install -y qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virtinst virt-manager
     run_cmd sudo systemctl enable --now libvirtd
-    sudo usermod -aG libvirt,kvm "$USER" || true
+    run_cmd sudo usermod -aG libvirt,kvm "$USER" || true
 
     [[ -f "${TRUENAS_ISO_NAME:-}" ]] || download_and_verify_iso
 
