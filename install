@@ -127,7 +127,7 @@ flash_usb_drive() {
     read -rp "Enter target USB device (e.g., /dev/sdb) or 'q' to cancel: " USB_DEV
     [[ "$USB_DEV" == "q" || -z "$USB_DEV" ]] && return 0
 
-    if [[ ! -b "$USB_DEV" ]] || ! lsblk -d -n -o TRAN "$USB_DEV" | grep -qi "usb"; then
+    if [[ ! -b "$USB_DEV" ]] || ! grep -qi "usb" < <(lsblk -d -n -o TRAN "$USB_DEV"); then
         error "SAFETY ABORT: $USB_DEV is not a valid USB drive."
         return 1
     fi
@@ -246,7 +246,7 @@ case "$OS_CHOICE" in
         esac ;;
     2)
         warn "TrueNAS requires x86_64 and does not run natively on Raspberry Pi."
-        if [[ -n "${DISPLAY:-}" ]] || dpkg -l 2>/dev/null | grep -qE "raspberrypi-ui-mods|lxsession|xfce4|gnome-shell"; then
+        if [[ -n "${DISPLAY:-}" ]] || grep -qE "raspberrypi-ui-mods|lxsession|xfce4|gnome-shell" < <(dpkg -l 2>/dev/null); then
             warn "Desktop GUI detected! OpenMediaVault requires Raspberry Pi OS Lite."
         fi
         echo "  a) Install OpenMediaVault (Raspberry Pi OS Lite)"
