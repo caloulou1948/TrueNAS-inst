@@ -2,35 +2,69 @@
 
 set -e
 
+TRUENAS_ISO_URL="https://truenas.net"
+TRUENAS_ISO_NAME="TrueNAS-27.0.0.iso"
+
+# --- 1. Automatic Hardware & OS Detection ---
+ARCH=$(uname -m)
+OS_NAME="Unknown"
+DETECTED_CHOICE=""
+
+if [[ -f /etc/os-release ]]; then
+    . /etc/os-release
+    OS_NAME="$PRETTY_NAME"
+fi
+
+if [[ -f /proc/device-tree/model ]] && grep -qi "raspberry pi" /proc/device-tree/model 2>/dev/null; then
+    DETECTED_LABEL="Raspberry Pi ($ARCH)"
+    DETECTED_CHOICE="2"
+elif [[ "$ARCH" == "aarch64" || "$ARCH" == "armv7l" ]]; then
+    DETECTED_LABEL="ARM64 / Raspberry Pi ($OS_NAME - $ARCH)"
+    DETECTED_CHOICE="2"
+elif [[ "$ARCH" == "x86_64" ]]; then
+    DETECTED_LABEL="Linux / Ubuntu ($OS_NAME - $ARCH)"
+    DETECTED_CHOICE="1"
+else
+    DETECTED_LABEL="$OS_NAME ($ARCH)"
+fi
+
 echo "=========================================="
 echo "      TrueNAS-inst Environment Setup      "
 echo "=========================================="
-echo "Please select your host operating system:"
+echo "Detected System: $DETECTED_LABEL"
+echo ""
+echo "Select your target operating system:"
 echo "1) Linux / Ubuntu (x86_64)"
 echo "2) Raspberry Pi (ARM64)"
 echo "3) Exit"
 echo ""
-read -rp "Enter choice [1-3]: " OS_CHOICE
 
+if [[ -n "$DETECTED_CHOICE" ]]; then
+    read -rp "Enter choice [1-3] (Press Enter for detected [$DETECTED_CHOICE]): " OS_CHOICE
+    OS_CHOICE="${OS_CHOICE:-$DETECTED_CHOICE}"
+else
+    read -rp "Enter choice [1-3]: " OS_CHOICE
+fi
+
+# --- 2. Handle Selected Platform ---
 case "$OS_CHOICE" in
     1)
         echo ""
-        echo "[*] Linux / Ubuntu selected."
-        echo "Note: TrueNAS SCALE is a bare-metal OS, not an apt package."
+        echo "[*] Linux / Ubuntu (x86_64) selected."
+        echo "Note: TrueNAS Community Edition is a bare-metal OS, not an apt package."
         echo "How would you like to proceed?"
-        echo "  a) Download the latest TrueNAS SCALE ISO to current directory"
+        echo "  a) Download the latest TrueNAS ISO ($TRUENAS_ISO_NAME) to current directory"
         echo "  b) Install QEMU/KVM dependencies to run TrueNAS in a VM"
         read -rp "Select option [a/b]: " UBUNTU_OPT
         
         if [[ "$UBUNTU_OPT" == "a" || "$UBUNTU_OPT" == "A" ]]; then
-            echo "[*] Downloading TrueNAS SCALE ISO..."
-            # Update URL to your preferred specific release if needed
-            wget -c https://truenas.net
-            echo "[+] Download complete!"
+            echo "[*] Downloading $TRUENAS_ISO_NAME..."
+            wget -c "$TRUENAS_ISO_URL" -O "$TRUENAS_ISO_NAME"
+            echo "[+] Download complete: $(pwd)/$TRUENAS_ISO_NAME"
         elif [[ "$UBUNTU_OPT" == "b" || "$UBUNTU_OPT" == "B" ]]; then
             echo "[*] Updating apt and installing KVM/QEMU virtualization tools..."
             sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virt-manager
-            echo "[+] Virtualization environment ready. You can now attach the TrueNAS ISO to a new VM."
+            echo "[+] Virtualization environment ready. Attach your TrueNAS ISO to a new VM."
         else
             echo "[!] Invalid option. Exiting."
             exit 1
@@ -38,8 +72,8 @@ case "$OS_CHOICE" in
         ;;
     2)
         echo ""
-        echo "[!] Raspberry Pi (ARM) Selected."
-        echo "Official TrueNAS SCALE requires x86_64 hardware and does not run natively on Raspberry Pi."
+        echo "[!] Raspberry Pi / ARM64 Selected."
+        echo "Official TrueNAS requires x86_64 hardware and does not run natively on Raspberry Pi."
         read -rp "Would you like to install OpenMediaVault (the standard NAS OS for Raspberry Pi) instead? [y/N]: " PI_OPT
         
         if [[ "$PI_OPT" == "y" || "$PI_OPT" == "Y" ]]; then
