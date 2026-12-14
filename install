@@ -70,9 +70,7 @@ preflight_checks() {
 resolve_latest_truenas() {
     info "Checking TrueNAS download index for latest release..."
     local latest_ver scraped_url
-    latest_ver=$(curl -fsSL --max-time 8 "https://truenas.net" 2>/dev/null \
-
-        | grep -oE '25\.04\.[0-9]+' | sort -V | tail -n 1 || true)
+    latest_ver=$(curl -fsSL --max-time 8 "https://truenas.net" 2>/dev/null | grep -oE '25\.04\.[0-9]+' | sort -V | tail -n 1 || true)
 
     if [[ -n "$latest_ver" ]]; then
         scraped_url="https://truenas.net{latest_ver}/TrueNAS-SCALE-${latest_ver}.iso"

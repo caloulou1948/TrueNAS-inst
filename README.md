@@ -1,6 +1,7 @@
 # TrueNAS-inst
 
 [![ShellCheck Lint](https://github.com)](https://github.com)
+[![License: MIT](https://shields.io)](LICENSE)
 
 Interactive and automated OS-detection, verification, USB flashing, and deployment script for TrueNAS and home NAS environments.
 
