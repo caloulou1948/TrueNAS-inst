@@ -1,21 +1,23 @@
 # TrueNAS-inst
 
-Interactive OS-detection and setup script for TrueNAS environments.
+[![ShellCheck Lint](https://github.com)](https://github.com)
+
+Interactive and automated OS-detection, verification, USB flashing, and deployment script for TrueNAS and home NAS environments.
 
 ## Quick Start (One-Line Installer)
-Run the script directly without cloning:
-```bash
-bash <(curl -fsSL https://githubusercontent.com)
-```
+
+    bash <(curl -fsSL https://githubusercontent.com)
 
 ## Manual Installation
-```bash
-git clone https://github.com
-cd TrueNAS-inst
-./install
-```
 
-## Features
-- **Automatic Hardware Detection:** Detects `x86_64` Linux/Ubuntu vs. `ARM64` Raspberry Pi systems automatically while allowing manual override.
-- **Linux / Ubuntu (x86_64):** Downloads the latest TrueNAS Community Edition ISO or installs QEMU/KVM virtualization packages.
-- **Raspberry Pi (ARM64):** Alerts users to x86_64 hardware requirements and offers an optional one-click OpenMediaVault setup.
+    git clone https://github.com
+    cd TrueNAS-inst
+    ./install
+
+## Non-Interactive CLI Flags
+* `--auto` — Auto-detect hardware and run default setup path
+* `--os <linux|pi>` — Force target platform (`linux` or `pi`)
+* `--download-only` — Download and SHA256-verify the latest TrueNAS ISO
+* `--flash` — Download ISO and launch interactive USB `dd` flasher
+* `--vm` — Install KVM/QEMU and spin up a TrueNAS VM
+* `--help` — Show CLI usage options
