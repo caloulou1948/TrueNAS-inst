@@ -81,7 +81,7 @@ preflight_checks() {
 resolve_latest_truenas() {
     info "Checking TrueNAS download index for latest stable release (Halfmoon 26.04 / Goldeye 25.10 / Fangtooth 25.04)..."
     local base_url="https://download.sys.truenas.net/"
-    local train_entry train dir regex latest_ver scraped_url
+    local train_entry dir regex latest_ver scraped_url
 
     local trains=(
         "TrueNAS-SCALE-Halfmoon|26\\.04\\.[0-9]+(\\.[0-9]+)?"
@@ -221,6 +221,7 @@ ARCH=$(uname -m)
 OS_NAME="Unknown"
 DETECTED_CHOICE=""
 if [[ -f /etc/os-release ]]; then
+    # shellcheck source=/dev/null
     . /etc/os-release
     OS_NAME="${PRETTY_NAME:-$NAME}"
 fi
