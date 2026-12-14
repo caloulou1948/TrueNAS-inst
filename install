@@ -21,8 +21,18 @@ warn()    { echo -e "${YELLOW}[WARN]${NC} $1"; log_msg "WARN: $1"; }
 success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; log_msg "SUCCESS: $1"; }
 error()   { echo -e "${RED}[ERROR]${NC} $1" >&2; log_msg "ERROR: $1"; }
 
+run_cmd() {
+    if [[ "$DRY_RUN" == "true" ]]; then
+        echo -e "${YELLOW}[DRY-RUN]${NC} $*"
+        log_msg "DRY-RUN: $*"
+        return 0
+    fi
+    "$@"
+}
+
 MODE="interactive"
 TARGET_OS=""
+DRY_RUN=false
 
 show_help() {
     echo "Usage: ./install [OPTIONS]"
@@ -41,6 +51,7 @@ while [[ $# -gt 0 ]]; do
         --download-only) MODE="download-only"; shift ;;
         --vm)            MODE="vm"; shift ;;
         --flash)         MODE="flash"; shift ;;
+        --dry-run)       DRY_RUN=true; shift ;;
         -h|--help)       show_help; exit 0 ;;
         *)               error "Unknown option: $1"; show_help; exit 1 ;;
     esac
@@ -55,7 +66,7 @@ preflight_checks() {
 
     if [[ ${#missing[@]} -gt 0 ]]; then
         warn "Missing tools: ${missing[*]}. Installing via apt..."
-        sudo apt-get update -qq && sudo apt-get install -y -qq curl wget coreutils util-linux gawk grep
+        run_cmd sudo apt-get update -qq && sudo apt-get install -y -qq curl wget coreutils util-linux gawk grep
     fi
 
     local free_mb
@@ -103,6 +114,11 @@ resolve_latest_truenas() {
 download_and_verify_iso() {
     resolve_latest_truenas
     info "Downloading $TRUENAS_ISO_NAME..."
+    if [[ "$DRY_RUN" == "true" ]]; then
+        run_cmd wget -c --show-progress "$TRUENAS_ISO_URL" -O "$TRUENAS_ISO_NAME"
+        success "[DRY-RUN] Simulated download & SHA256 verification for $TRUENAS_ISO_NAME"
+        return 0
+    fi
     wget -c --show-progress "$TRUENAS_ISO_URL" -O "$TRUENAS_ISO_NAME"
 
     if wget -q "${TRUENAS_ISO_URL}.sha256" -O "${TRUENAS_ISO_NAME}.sha256"; then
@@ -149,17 +165,17 @@ flash_usb_drive() {
     read -rp "Type YES to confirm: " CONFIRM
     [[ "$CONFIRM" != "YES" ]] && return 0
 
-    sudo umount "${USB_DEV}"* 2>/dev/null || true
-    sudo dd if="$iso_path" of="$USB_DEV" bs=4M status=progress conv=fsync
+    run_cmd sudo umount "${USB_DEV}"* 2>/dev/null || true
+    run_cmd sudo dd if="$iso_path" of="$USB_DEV" bs=4M status=progress conv=fsync
     sync
     success "USB drive $USB_DEV is now bootable!"
 }
 
 setup_and_launch_vm() {
     info "Installing KVM/QEMU virtualization packages..."
-    sudo apt-get update -qq
-    sudo apt-get install -y qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virtinst virt-manager
-    sudo systemctl enable --now libvirtd
+    run_cmd sudo apt-get update -qq
+    run_cmd sudo apt-get install -y qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virtinst virt-manager
+    run_cmd sudo systemctl enable --now libvirtd
     sudo usermod -aG libvirt,kvm "$USER" || true
 
     [[ -f "${TRUENAS_ISO_NAME:-}" ]] || download_and_verify_iso
@@ -169,7 +185,7 @@ setup_and_launch_vm() {
     [[ -f "${vm_dir}/truenas-boot.qcow2" ]] || sudo qemu-img create -f qcow2 "${vm_dir}/truenas-boot.qcow2" 16G
     [[ -f "${vm_dir}/truenas-pool1.qcow2" ]] || sudo qemu-img create -f qcow2 "${vm_dir}/truenas-pool1.qcow2" 32G
 
-    sudo virt-install --name truenas-ce --ram 8192 --vcpus 2 --os-variant debian12 \
+    run_cmd sudo virt-install --name truenas-ce --ram 8192 --vcpus 2 --os-variant debian12 \
         --cdrom "${vm_dir}/${TRUENAS_ISO_NAME}" \
         --disk path="${vm_dir}/truenas-boot.qcow2",format=qcow2,bus=virtio \
         --disk path="${vm_dir}/truenas-pool1.qcow2",format=qcow2,bus=virtio \

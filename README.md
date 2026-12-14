@@ -21,4 +21,5 @@ Interactive and automated OS-detection, verification, USB flashing, and deployme
 * `--download-only` — Download and SHA256-verify the latest TrueNAS ISO
 * `--flash` — Download ISO and launch interactive USB `dd` flasher
 * `--vm` — Install KVM/QEMU and spin up a TrueNAS VM
+* `--dry-run` — Simulate actions safely without downloading ISOs or modifying disks
 * `--help` — Show CLI usage options
